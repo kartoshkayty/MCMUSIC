@@ -1,6 +1,7 @@
 import request, { Response } from "request";
 import {
   GetTrackUrlOptions,
+  GetTrackUrlResponse,
   MakeRequestOptions,
   ParseCookieOptions,
   StorageAPIResponse,
@@ -53,7 +54,7 @@ class YMusic {
   public async getTrackInfo({
     trackId,
     albumId,
-  }: GetTrackUrlOptions): Promise<{ track: Track }> {
+  }: GetTrackUrlOptions): Promise<GetTrackUrlResponse> {
     const response = await this.makeRequest({
       url: `https://music.yandex.ru/handlers/track.jsx?track=${trackId}:${albumId}&lang=ru&external-domain=music.yandex.ru&overembed=false&ncrnd=${Math.random()}`,
       method: "GET",
@@ -62,7 +63,7 @@ class YMusic {
       headers: {},
     });
 
-    const responseBody = JSON.parse(response.body) as { track: Track };
+    const responseBody = JSON.parse(response.body) as GetTrackUrlResponse;
 
     return responseBody;
   }

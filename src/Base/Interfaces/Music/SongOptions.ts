@@ -3,7 +3,8 @@ interface SongOptions {
   customerId: string;
   thumbnailUrl: string;
   duration: string;
-  url: string;
+  trackId: string;
+  albumId: string;
 }
 
 export { SongOptions };

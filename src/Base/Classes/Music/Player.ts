@@ -30,6 +30,7 @@ class Player {
   private controlMessageId?: string;
   public starterId: string;
   public guildId: string;
+  public nowPlaying!: Song;
 
   constructor({ client, connection, textChannelId, starterId }: PlayerOptions) {
     this.connection = connection;
@@ -64,16 +65,10 @@ class Player {
       this.next();
     });
 
-    this.audioPlayer.on("error", () => this.endPlaying());
-    this.connection.on("error", () => this.endPlaying());
+    this.audioPlayer.on("error", () => this.connection.disconnect());
+    this.connection.on("error", () => this.connection.disconnect());
 
     this.connection.on(VoiceConnectionStatus.Disconnected, () => {
-      const player = this.client.players.find(
-        (player) => player.guildId === this.guildId,
-      );
-
-      if (!player) return;
-
       this.endPlaying();
     });
   }
@@ -84,16 +79,23 @@ class Player {
     const song = this.queue.shift();
 
     if (!song) {
-      this.endPlaying();
+      this.connection.disconnect();
 
       return;
     }
 
-    const stream = await client.ymusic.getStream(song.url);
+    const url = await client.ymusic.getTrackUrl({
+      trackId: song.trackId,
+      albumId: song.albumId,
+    });
+
+    const stream = await client.ymusic.getStream(url);
 
     const resource = createAudioResource(stream);
 
     this.audioPlayer.play(resource);
+
+    this.nowPlaying = song;
 
     const guild = client.guilds.cache.get(connection.joinConfig.guildId);
     const channel = guild?.channels.cache.get(textChannelId);
@@ -107,7 +109,7 @@ class Player {
       return;
 
     const controlMessage = controlMessageId
-      ? await channel.messages.fetch(controlMessageId)
+      ? await channel.messages.fetch(controlMessageId).catch(() => undefined)
       : undefined;
 
     const { embed, row } = this.getControlMessage(song);
@@ -136,7 +138,12 @@ class Player {
       .setEmoji("<:MCM_stop2:1287687425937768472>")
       .setStyle(ButtonStyle.Secondary);
 
-    row.addComponents(stop);
+    const text = new ButtonBuilder()
+      .setCustomId("music_button-player-text")
+      .setEmoji("<:MCM_list:1287066992657961053>")
+      .setStyle(ButtonStyle.Secondary);
+
+    row.addComponents(stop, text);
 
     const embed = new EmbedBuilder()
       .setAuthor({ name: "🟩 Сейчас играет" })
@@ -170,9 +177,17 @@ class Player {
     )
       return;
 
-    const message = await channel.messages.fetch(this.controlMessageId);
+    const message = await channel.messages
+      .fetch(this.controlMessageId)
+      .catch(() => undefined);
 
-    message?.delete();
+    if (!message) return;
+
+    message.delete();
+  }
+
+  public disconnect() {
+    this.connection.disconnect();
   }
 }
 

@@ -74,6 +74,19 @@ interface Track {
   coverUri: string;
 }
 
+interface Lyric {
+  majorId: number;
+  majorName: string;
+  writers: string;
+  fullLyrics: string;
+}
+
+interface GetTrackUrlResponse {
+  track: Track;
+  lyricsAvailable: boolean;
+  lyric: Lyric[];
+}
+
 interface Tracks {
   items: Track[];
   total: number;
@@ -90,4 +103,5 @@ export {
   StorageAPIResponse,
   Track,
   Tracks,
+  GetTrackUrlResponse,
 };

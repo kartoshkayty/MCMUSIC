@@ -30,7 +30,7 @@ class StopComponent extends BaseComponent<ButtonInteraction> {
       });
     }
 
-    player.endPlaying();
+    player.disconnect();
 
     const embed = new SuccessEmbed()
       .setTitle("Проигрыватель")

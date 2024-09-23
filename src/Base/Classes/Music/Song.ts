@@ -5,14 +5,23 @@ class Song implements SongOptions {
   public customerId: string;
   public thumbnailUrl: string;
   public duration: string;
-  public url: string;
+  public trackId: string;
+  public albumId: string;
 
-  constructor({ title, customerId, thumbnailUrl, duration, url }: SongOptions) {
+  constructor({
+    title,
+    customerId,
+    thumbnailUrl,
+    duration,
+    trackId,
+    albumId,
+  }: SongOptions) {
     this.title = title;
     this.customerId = customerId;
     this.thumbnailUrl = thumbnailUrl;
     this.duration = duration;
-    this.url = url;
+    this.trackId = trackId;
+    this.albumId = albumId;
   }
 }
 

@@ -26,7 +26,6 @@ import { SuccessEmbed } from "../../Base/Classes/Other/Embeds";
       option
         .setName("запрос")
         .setDescription("Укажите название трека.")
-        .setRequired(true)
         .setAutocomplete(true),
     ),
 })
@@ -45,29 +44,24 @@ class PlayCommand extends BaseCommand {
       });
     }
 
-    const [trackId, albumId] = options.getString("запрос", true).split(":");
+    const query = options.getString("запрос", true);
 
-    if (!trackId || !albumId) {
+    const track = (await client.ymusic.search(query)).tracks.items[0];
+
+    if (!track) {
       throw new DiscordError({
         title: "Проигрыватель",
-        message: "Не удалось получить трек.",
+        message: "Не удалось получить трек!",
       });
     }
 
-    const trackUrl = await client.ymusic.getTrackUrl({ trackId, albumId });
-    const trackInfo = await client.ymusic.getTrackInfo({ trackId, albumId });
-
     const song = new Song({
-      title: `${trackInfo.track.title} - ${
-        trackInfo.track.artists[0]?.name ?? "Не определено"
-      }`,
+      title: `${track.title} - ${track.artists[0]?.name ?? "Не определено"}`,
       customerId: member.id,
-      thumbnailUrl:
-        "https://" + trackInfo.track.coverUri.replace("%%", "200x200"),
-      duration: secondsToDuration(
-        Math.round(trackInfo.track.durationMs / 1000),
-      ),
-      url: trackUrl,
+      thumbnailUrl: "https://" + track.coverUri.replace("%%", "200x200"),
+      duration: secondsToDuration(Math.round(track.durationMs / 1000)),
+      trackId: track.id.toString(),
+      albumId: track.albums[0]!.id.toString(),
     });
 
     const embed = new SuccessEmbed()
@@ -140,7 +134,7 @@ class PlayCommand extends BaseCommand {
         name: `${track.title} - ${
           track.artists[0]?.name ?? "Неизвестно"
         } (${secondsToDuration(Math.round(track.durationMs / 1000))})`,
-        value: `${track.id}:${track.albums[0]?.id}`,
+        value: query,
       }),
     );
 
