@@ -14,7 +14,7 @@ class StopComponent extends BaseComponent<ButtonInteraction> {
     await interaction.deferReply({ ephemeral: true });
     const { member, guild, client } = interaction;
 
-    const player = client.players.find((player) => player.guildId === guild.id);
+    const player = client.players.get(guild.id);
 
     if (!player) {
       throw new DiscordError({

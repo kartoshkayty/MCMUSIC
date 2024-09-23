@@ -1,4 +1,4 @@
-import { ClientOptions, Client as DiscordClient } from "discord.js";
+import { ClientOptions, Collection, Client as DiscordClient } from "discord.js";
 import { CommandManager } from "./Managers/CommandManager";
 import { EventManager } from "./Managers/EventManager";
 import { ComponentManager } from "./Managers/ComponentManager";
@@ -10,7 +10,7 @@ class Client extends DiscordClient {
   public commands: CommandManager = new CommandManager();
   public components: ComponentManager = new ComponentManager();
   public events: EventManager = new EventManager(this);
-  public players: Player[] = [];
+  public players: Collection<string, Player> = new Collection();
   public ymusic = new YMusic({
     session_id: YMusicSession,
   });

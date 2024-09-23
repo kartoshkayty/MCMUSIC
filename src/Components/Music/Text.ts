@@ -14,7 +14,7 @@ class Text extends BaseComponent<ButtonInteraction> {
     await interaction.deferReply({ ephemeral: true });
     const { client, guild } = interaction;
 
-    const player = client.players.find((player) => player.guildId === guild.id);
+    const player = client.players.get(guild.id);
 
     if (!player) {
       throw new DiscordError({

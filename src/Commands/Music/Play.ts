@@ -26,7 +26,8 @@ import { SuccessEmbed } from "../../Base/Classes/Other/Embeds";
       option
         .setName("запрос")
         .setDescription("Укажите название трека.")
-        .setAutocomplete(true),
+        .setAutocomplete(true)
+        .setRequired(true),
     ),
 })
 class PlayCommand extends BaseCommand {
@@ -70,7 +71,7 @@ class PlayCommand extends BaseCommand {
       )
       .setTitle("Добавление трека в очередь");
 
-    const player = client.players.find((player) => player.guildId === guild.id);
+    const player = client.players.get(guild.id);
 
     if (!player) {
       const rawConnection = joinVoiceChannel({
@@ -103,9 +104,9 @@ class PlayCommand extends BaseCommand {
       });
 
       newPlayer.addSong(song);
-      await newPlayer.play();
+      newPlayer.play();
 
-      client.players.push(newPlayer);
+      client.players.set(guild.id, newPlayer);
 
       await interaction.editReply({ embeds: [embed] });
 
@@ -129,13 +130,20 @@ class PlayCommand extends BaseCommand {
 
     const { tracks } = await client.ymusic.search(query);
 
-    const results: ApplicationCommandOptionChoiceData[] = tracks.items.map(
-      (track) => ({
-        name: `${track.title} - ${
+    const rawResults: ApplicationCommandOptionChoiceData<string>[] =
+      tracks.items.map((track) => {
+        const trackName = `${track.title} - ${
           track.artists[0]?.name ?? "Неизвестно"
-        } (${secondsToDuration(Math.round(track.durationMs / 1000))})`,
-        value: query,
-      }),
+        } (${secondsToDuration(Math.round(track.durationMs / 1000))})`;
+
+        return {
+          name: trackName,
+          value: track.title,
+        };
+      });
+
+    const results = rawResults.filter(
+      (track) => track.name.length < 100 && track.value.length < 100,
     );
 
     await interaction.respond(

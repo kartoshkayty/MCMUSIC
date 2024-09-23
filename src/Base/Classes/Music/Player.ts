@@ -29,7 +29,6 @@ class Player {
   });
   private controlMessageId?: string;
   public starterId: string;
-  public guildId: string;
   public nowPlaying!: Song;
 
   constructor({ client, connection, textChannelId, starterId }: PlayerOptions) {
@@ -37,15 +36,13 @@ class Player {
     this.client = client;
     this.textChannelId = textChannelId;
     this.starterId = starterId;
-
-    this.guildId = connection.joinConfig.guildId;
   }
 
   public addSong(song: Song) {
     this.queue.push(song);
   }
 
-  public async play() {
+  public play() {
     const { state } = this.connection;
 
     if (state.status !== VoiceConnectionStatus.Ready) {
@@ -57,7 +54,7 @@ class Player {
 
     this.connection.subscribe(this.audioPlayer);
 
-    await this.next();
+    this.next();
 
     this.audioPlayer.on("stateChange", (_, newState) => {
       if (newState.status !== AudioPlayerStatus.Idle) return;
@@ -160,12 +157,15 @@ class Player {
   }
 
   public async endPlaying() {
-    this.client.players = this.client.players.filter(
-      (player) => player !== this,
-    );
     this.connection.disconnect();
 
-    const guild = this.client.guilds.cache.get(this.guildId);
+    this.connection.removeAllListeners(VoiceConnectionStatus.Disconnected);
+    this.connection.removeAllListeners("error");
+    this.audioPlayer.removeAllListeners("error");
+
+    const guild = this.client.guilds.cache.get(
+      this.connection.joinConfig.guildId,
+    );
     const channel = guild?.channels.cache.get(this.textChannelId);
 
     if (
@@ -181,9 +181,9 @@ class Player {
       .fetch(this.controlMessageId)
       .catch(() => undefined);
 
-    if (!message) return;
+    message?.delete();
 
-    message.delete();
+    this.client.players.delete(this.connection.joinConfig.guildId);
   }
 
   public disconnect() {
