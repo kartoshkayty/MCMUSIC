@@ -1,0 +1,25 @@
+{
+  "name": "mcmusic",
+  "version": "1.0.0",
+  "description": "",
+  "main": "build/index.js",
+  "scripts": {
+    "delete": "if exist build rd /s /q build",
+    "build": "yarn run delete && tsc --build",
+    "start": "yarn run build && node ."
+  },
+  "author": "kartoshka",
+  "license": "ISC",
+  "dependencies": {
+    "@discordjs/voice": "^0.17.0",
+    "colors": "^1.4.0",
+    "discord.js": "^14.16.2",
+    "libsodium-wrappers": "^0.7.15",
+    "reflect-metadata": "^0.2.2",
+    "request": "^2.88.2"
+  },
+  "devDependencies": {
+    "@types/node": "^22.5.5",
+    "@types/request": "^2.48.12"
+  }
+}
