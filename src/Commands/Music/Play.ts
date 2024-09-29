@@ -26,8 +26,8 @@ import { SuccessEmbed } from "../../Base/Classes/Other/Embeds";
       option
         .setName("запрос")
         .setDescription("Укажите название трека.")
-        .setAutocomplete(true)
-        .setRequired(true),
+        .setRequired(true)
+        .setAutocomplete(true),
     ),
 })
 class PlayCommand extends BaseCommand {
@@ -133,12 +133,12 @@ class PlayCommand extends BaseCommand {
     const rawResults: ApplicationCommandOptionChoiceData<string>[] =
       tracks.items.map((track) => {
         const trackName = `${track.title} - ${
-          track.artists[0]?.name ?? "Неизвестно"
+          track.artists[0]!.name
         } (${secondsToDuration(Math.round(track.durationMs / 1000))})`;
 
         return {
           name: trackName,
-          value: track.title,
+          value: `${track.title} - ${track.artists[0]!.name}`,
         };
       });
 

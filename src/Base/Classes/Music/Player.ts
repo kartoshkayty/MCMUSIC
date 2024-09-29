@@ -24,9 +24,7 @@ class Player {
   private connection: VoiceConnection;
   private client: Client;
   private textChannelId: string;
-  private audioPlayer: AudioPlayer = createAudioPlayer({
-    behaviors: { noSubscriber: NoSubscriberBehavior.Play },
-  });
+  private audioPlayer: AudioPlayer = createAudioPlayer();
   private controlMessageId?: string;
   public starterId: string;
   public nowPlaying!: Song;
@@ -118,8 +116,6 @@ class Player {
       });
 
       this.controlMessageId = message.id;
-
-      await message.pin();
 
       return;
     }

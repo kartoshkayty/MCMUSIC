@@ -5,6 +5,9 @@ import { ComponentManager } from "./Managers/ComponentManager";
 import { Player } from "./Classes/Music/Player";
 import { YMusic } from "./Classes/Music/YMusic";
 import { YMusicSession } from "../Configs/Config.json";
+import path from "path";
+import fs from "fs";
+import { red } from "colors";
 
 class Client extends DiscordClient {
   public commands: CommandManager = new CommandManager();
@@ -17,6 +20,23 @@ class Client extends DiscordClient {
 
   constructor(options: ClientOptions) {
     super(options);
+
+    process.on("uncaughtException", (error) => {
+      if (!error.stack) return;
+
+      const filePath = path.join(
+        __dirname,
+        "..",
+        "..",
+        `crash-log-${formatDate(new Date())}.log`,
+      );
+
+      console.log(
+        `${red("[ОШИБКА]")} Произошла непредвиденная ошибка!\n${error.stack}`,
+      );
+
+      fs.writeFileSync(filePath, error.stack, "utf8");
+    });
   }
 
   public async start(token: string) {
